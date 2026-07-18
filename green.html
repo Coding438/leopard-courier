@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leopard Courier — Find Your Nearest Self collection Point</title>
+<style>
+  :root{
+    --accent:#F4B400;
+    --accent-dark:#0B0B0B;
+    --accent-soft:#FBEBC7;
+    --accent-contrast:#0B0B0B;
+    --bg:#ffffff;
+    --text:#141414;
+    --muted:#6b6b6b;
+    --border:#e7e5e0;
+    --card-bg:#ffffff;
+    --pill-bg:#ffffff;
+    --hero-bg:#F6EFDD;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12);
+  }
+  html[data-theme="blue"]{
+    --accent:#1B4FD8;
+    --accent-dark:#12244f;
+    --accent-soft:#E4ECFF;
+    --accent-contrast:#ffffff;
+    --hero-bg:#E9F0FF;
+  }
+  html[data-theme="green"]{
+    --accent:#3E8E3E;
+    --accent-dark:#153a15;
+    --accent-soft:#E4F3E1;
+    --accent-contrast:#ffffff;
+    --hero-bg:#EAF5E4;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* Header */
+  header.site{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 32px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:8px;
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--accent-contrast);font-size:16px;font-weight:900;
+  }
+  nav.site-nav{display:flex;gap:26px;font-size:14.5px;color:#333;flex-wrap:wrap;}
+  nav.site-nav a{text-decoration:none;cursor:pointer;padding:4px 0;border-bottom:2px solid transparent;}
+  nav.site-nav a:hover{border-bottom:2px solid var(--accent);}
+  .theme-switch{display:flex;gap:6px;align-items:center;margin-left:12px;}
+  .theme-dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d8d8d8;cursor:pointer;}
+  .theme-dot[data-t="yellow"]{background:#F4B400;}
+  .theme-dot[data-t="blue"]{background:#1B4FD8;}
+  .theme-dot[data-t="green"]{background:#3E8E3E;}
+  .theme-dot.active{box-shadow:0 0 0 2px var(--text);}
+
+  /* Hero */
+  .hero{
+    background:var(--hero-bg);
+    padding:48px 24px 40px;
+    text-align:center;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--border);
+    padding:7px 16px;border-radius:999px;font-size:13px;color:#444;
+    margin-bottom:22px;
+  }
+  .hero h1{font-size:44px;margin:0 0 12px;font-weight:800;letter-spacing:-1px;}
+  .hero p{color:var(--muted);font-size:16px;max-width:560px;margin:0 auto 30px;line-height:1.5;}
+  .search-wrap{
+    display:flex;align-items:center;gap:10px;
+    max-width:720px;margin:0 auto;background:#fff;
+    border-radius:999px;padding:8px 8px 8px 20px;
+    box-shadow:var(--shadow);
+  }
+  .search-wrap input{
+    flex:1;border:none;outline:none;font-size:15px;padding:10px 0;background:transparent;
+  }
+  .icon-btn{background:none;border:none;color:#999;cursor:pointer;font-size:16px;padding:6px;}
+  .btn-search{
+    background:var(--accent);color:var(--accent-contrast);border:none;
+    padding:12px 26px;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-search:hover{filter:brightness(0.95);}
+  .try-row{margin-top:18px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;}
+  .chip{
+    background:#fff;border:1px solid var(--border);padding:5px 14px;border-radius:999px;
+    cursor:pointer;font-size:13px;color:#333;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent-dark);}
+
+  /* Category tabs */
+  .tabs{
+    display:flex;gap:10px;padding:16px 32px;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .tab{
+    display:flex;align-items:center;gap:7px;
+    padding:9px 16px;border-radius:999px;border:1px solid var(--border);
+    background:#fff;cursor:pointer;font-size:14px;color:#333;
+  }
+  .tab.active{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+  .tab:not(.active):hover{border-color:var(--accent);}
+
+  /* Layout */
+  .layout{display:flex;gap:28px;padding:24px 32px 60px;align-items:flex-start;flex-wrap:wrap;}
+  aside.filters{
+    width:260px;flex-shrink:0;
+  }
+  .filter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:16px;}
+  .filter-group{margin-bottom:22px;}
+  .filter-label{font-size:11.5px;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:10px;}
+  .province-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .prov-btn{
+    padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;
+    font-size:13.5px;cursor:pointer;color:#333;
+  }
+  .prov-btn.active{background:var(--accent-dark);color:#fff;border-color:var(--accent-dark);}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:14px;}
+  .switch{
+    position:relative;width:38px;height:22px;border-radius:999px;background:#d9d9d9;cursor:pointer;transition:.2s;
+  }
+  .switch.on{background:var(--accent);}
+  .switch::after{
+    content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+    background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  .switch.on::after{left:18px;}
+  .help-box{
+    background:var(--accent-soft);border-radius:12px;padding:16px;font-size:13.5px;line-height:1.6;
+  }
+  .help-box strong{display:block;margin-bottom:2px;font-size:14px;}
+  .help-box .phone{color:var(--accent-dark);font-weight:700;text-decoration:none;}
+
+  .results{flex:1;min-width:280px;}
+  .results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .results-count{font-size:19px;font-weight:800;}
+  .updated{font-size:13px;color:#3a9c3a;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .card{
+    border:1px solid var(--border);border-radius:16px;padding:18px;background:var(--card-bg);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent-dark);
+    background:var(--accent-soft);padding:4px 10px;border-radius:6px;text-transform:uppercase;
+  }
+  .qr{width:34px;height:34px;border-radius:6px;background:repeating-conic-gradient(#111 0% 25%, #fff 0% 50%) 0 0/8px 8px;}
+  .card h3{margin:2px 0 2px;font-size:16.5px;}
+  .card .loc{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;gap:5px;align-items:center;}
+  .card .addr{font-size:13.5px;color:#333;margin-bottom:8px;line-height:1.45;}
+  .card .row{display:flex;gap:6px;align-items:center;font-size:13.5px;color:#333;margin-bottom:6px;}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;}
+  .tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#f2f2f0;color:#555;}
+  .tag.open{background:#e4f6e4;color:#237a23;font-weight:600;}
+  .tag.open::before{content:'● ';font-size:9px;}
+  .card-actions{display:flex;gap:8px;}
+  .act-btn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 0;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);
+  }
+  .act-btn.dark{background:var(--accent-dark);color:#fff;border-color:var(--accent-dark);}
+  .act-btn.accent{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);}
+  .act-btn.icon-only{flex:0 0 40px;background:#fff;}
+  .no-results{padding:60px 20px;text-align:center;color:var(--muted);}
+  .no-results .big{font-size:38px;margin-bottom:10px;}
+  @media (max-width:720px){
+    .hero h1{font-size:30px;}
+    header.site{padding:14px 18px;}
+    .tabs, .layout{padding-left:18px;padding-right:18px;}
+    aside.filters{width:100%;}
+    .search-wrap{flex-wrap:wrap;border-radius:20px;padding:12px;}
+    .btn-search{width:100%;}
+  }
+</style>
+</head>
+<body data-theme="green">
+<header class="site">
+  <div class="brand"><span class="mark">L</span> Leopard Courier</div>
+  <nav class="site-nav">
+<a href="index.html" class="active">Leopard Offices</a>
+<a href="green.html">Nadra</a>
+<a href="blue.html">Self Collection</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">Developed by Sami</div>
+  <h1>Find Your Nearest Nadra Office</h1>
+  <p>Search over 700+ courier offices across Pakistan in seconds — by city, area or office name.</p>
+  <div class="search-wrap">
+    <span class="icon-btn">🔍</span>
+    <input id="searchInput" type="text" placeholder="Search by city, area or office name...">
+    <span class="icon-btn" title="Voice search">🎤</span>
+    <button class="btn-search" onclick="applyFilters()">Search</button>
+  </div>
+  <div class="try-row">
+    <span>Try:</span>
+    <span class="chip" onclick="tryChip('Karachi')">Karachi</span>
+    <span class="chip" onclick="tryChip('Gulberg')">Gulberg</span>
+    <span class="chip" onclick="tryChip('F-7')">F-7</span>
+    <span class="chip" onclick="tryChip('NADRA')">NADRA</span>
+  </div>
+</section>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-cat="all" onclick="setTab('all')">🌐 All Offices</div>
+  <div class="tab" data-cat="self" onclick="setTab('self')">🎁 Self Collection</div>
+  <div class="tab" data-cat="nadra" onclick="setTab('nadra')">🪪 NADRA</div>
+  <div class="tab" data-cat="office" onclick="setTab('office')">📍 Leopards Office</div>
+  <div class="tab" data-cat="hub" onclick="setTab('hub')">🔔 Regional Hubs</div>
+</div>
+
+<div class="layout">
+  <aside class="filters">
+    <div class="filter-title">▽ Quick filters</div>
+    <div class="filter-group">
+      <div class="filter-label">PROVINCE</div>
+      <div class="province-grid" id="provinceGrid">
+        <div class="prov-btn active" data-p="All" onclick="setProvince('All')">All</div>
+        <div class="prov-btn" data-p="Sindh" onclick="setProvince('Sindh')">Sindh</div>
+        <div class="prov-btn" data-p="Punjab" onclick="setProvince('Punjab')">Punjab</div>
+        <div class="prov-btn" data-p="ICT" onclick="setProvince('ICT')">ICT</div>
+        <div class="prov-btn" data-p="KPK" onclick="setProvince('KPK')">KPK</div>
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span>Open now</span>
+      <div class="switch" id="openNowSwitch" onclick="toggleSwitch('openNow')"></div>
+    </div>
+    <div class="toggle-row">
+      <span>24 hours</span>
+      <div class="switch" id="hours24Switch" onclick="toggleSwitch('hours24')"></div>
+    </div>
+    <div class="help-box">
+      <strong>Need help?</strong>
+      Our team is available 24/7.<br>
+      <a class="phone" href="tel:+922111178611">UAN: (021) 111-300-786</a>
+    </div>
+  </aside>
+
+  <main class="results">
+    <div class="results-header">
+      <div class="results-count" id="resultsCount">0 offices found</div>
+      <div class="updated" id="updatedLabel">Updated just now</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script>
+const OFFICES = [
+  {name:"Karachi Central Hub", city:"Karachi", province:"Sindh", category:"hub", badge:"REGIONAL HUB",
+   address:"Plot 45, Shahrah-e-Faisal, Block 6, PECHS, Karachi", phone:"+92 21 111 786 111",
+   hours:"24 Hours", is24:true, openNow:true, tags:["Pickup","Drop-off"], lat:24.8608, lng:67.0209},
+  {name:"Lahore Regional Hub", city:"Lahore", province:"Punjab", category:"hub", badge:"REGIONAL HUB",
+   address:"1-Km Ferozepur Road, Lahore", phone:"+92 42 111 786 111",
+   hours:"24 Hours", is24:true, openNow:true, tags:["Pickup","Drop-off"], lat:31.5204, lng:74.3587},
+  {name:"Gulberg Office", city:"Lahore", province:"Punjab", category:"office", badge:"LEOPARDS OFFICE",
+   address:"12-B, Main Boulevard, Gulberg III, Lahore", phone:"+92 42 111 786 112",
+   hours:"9:00 AM – 9:00 PM", is24:false, openNow:true, tags:["Pickup","Drop-off"], lat:31.5136, lng:74.3453},
+  {name:"F-7 Markaz Office", city:"Islamabad", province:"ICT", category:"office", badge:"LEOPARDS OFFICE",
+   address:"Shop 4, F-7 Markaz, Islamabad", phone:"+92 51 111 786 113",
+   hours:"9:00 AM – 8:00 PM", is24:false, openNow:true, tags:["Pickup","Drop-off"], lat:33.7195, lng:73.0577},
+  {name:"NADRA Center - Gulshan", city:"Karachi", province:"Sindh", category:"nadra", badge:"NADRA",
+   address:"Gulshan-e-Iqbal Block 13-D, Karachi", phone:"+92 21 111 786 114",
+   hours:"8:30 AM – 4:30 PM", is24:false, openNow:false, tags:["NADRA Services"], lat:24.9207, lng:67.0925},
+  {name:"NADRA Center - Model Town", city:"Lahore", province:"Punjab", category:"nadra", badge:"NADRA",
+   address:"Model Town Link Road, Lahore", phone:"+92 42 111 786 115",
+   hours:"8:30 AM – 4:30 PM", is24:false, openNow:false, tags:["NADRA Services"], lat:31.4805, lng:74.3235},
+  {name:"Self Collection - DHA Phase 6", city:"Karachi", province:"Sindh", category:"self", badge:"SELF COLLECTION",
+   address:"Khayaban-e-Sehar, DHA Phase 6, Karachi", phone:"+92 21 111 786 116",
+   hours:"10:00 AM – 10:00 PM", is24:false, openNow:true, tags:["Self Collection"], lat:24.8039, lng:67.0567},
+  {name:"Self Collection - Bahria Town", city:"Rawalpindi", province:"Punjab", category:"self", badge:"SELF COLLECTION",
+   address:"Civic Center, Bahria Town Phase 4, Rawalpindi", phone:"+92 51 111 786 117",
+   hours:"10:00 AM – 10:00 PM", is24:false, openNow:true, tags:["Self Collection"], lat:33.5382, lng:73.1181},
+  {name:"Peshawar City Office", city:"Peshawar", province:"KPK", category:"office", badge:"LEOPARDS OFFICE",
+   address:"University Road, Peshawar", phone:"+92 91 111 786 118",
+   hours:"9:00 AM – 8:00 PM", is24:false, openNow:false, tags:["Pickup","Drop-off"], lat:34.0151, lng:71.5249},
+  {name:"Clifton Office", city:"Karachi", province:"Sindh", category:"office", badge:"LEOPARDS OFFICE",
+   address:"Block 5, Clifton, Karachi", phone:"+92 21 111 786 119",
+   hours:"9:00 AM – 9:00 PM", is24:false, openNow:true, tags:["Pickup","Drop-off"], lat:24.8138, lng:67.0300},
+  {name:"NADRA Center - F-8", city:"Islamabad", province:"ICT", category:"nadra", badge:"NADRA",
+   address:"F-8 Markaz, Islamabad", phone:"+92 51 111 786 120",
+   hours:"8:30 AM – 4:30 PM", is24:false, openNow:false, tags:["NADRA Services"], lat:33.7089, lng:73.0498},
+  {name:"Self Collection - Askari 10", city:"Lahore", province:"Punjab", category:"self", badge:"SELF COLLECTION",
+   address:"Askari 10, Sector D, Lahore", phone:"+92 42 111 786 121",
+   hours:"10:00 AM – 10:00 PM", is24:false, openNow:true, tags:["Self Collection"], lat:31.4025, lng:74.2632},
+];
+
+const state = { query:"", category:"all", province:"All", openNow:false, hours24:false };
+
+function tryChip(text){
+  document.getElementById('searchInput').value = text;
+  applyFilters();
+}
+
+function setTab(cat){
+  state.category = cat;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.cat===cat));
+  applyFilters();
+}
+
+function setProvince(p){
+  state.province = p;
+  document.querySelectorAll('.prov-btn').forEach(b=>b.classList.toggle('active', b.dataset.p===p));
+  applyFilters();
+}
+
+function toggleSwitch(key){
+  state[key] = !state[key];
+  document.getElementById(key==='openNow' ? 'openNowSwitch' : 'hours24Switch').classList.toggle('on', state[key]);
+  applyFilters();
+}
+
+function applyFilters(){
+  state.query = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = OFFICES.filter(o=>{
+    if(state.category!=='all' && o.category!==state.category) return false;
+    if(state.province!=='All' && o.province!==state.province) return false;
+    if(state.openNow && !o.openNow) return false;
+    if(state.hours24 && !o.is24) return false;
+    if(state.query){
+      const hay = (o.name+" "+o.city+" "+o.address+" "+o.province).toLowerCase();
+      if(!hay.includes(state.query)) return false;
+    }
+    return true;
+  });
+  render(list);
+}
+
+function render(list){
+  document.getElementById('resultsCount').textContent = `${list.length} office${list.length===1?'':'s'} found`;
+  const grid = document.getElementById('grid');
+  if(list.length===0){
+    grid.innerHTML = `<div class="no-results" style="grid-column:1/-1;">
+      <div class="big">🗺️</div>
+      <div style="font-weight:700;margin-bottom:6px;">No offices match your search</div>
+      <div>Try a different city, area name, or clear a filter.</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(o=>{
+    const mapsQuery = encodeURIComponent(o.name + ", " + o.address);
+    return `
+    <div class="card">
+      <div class="card-top">
+        <span class="badge">${o.badge}</span>
+        <div class="qr"></div>
+      </div>
+      <h3>${o.name}</h3>
+      <div class="loc">📍 ${o.city}, ${o.province}</div>
+      <div class="addr">${o.address}</div>
+      <div class="row">📞 ${o.phone}</div>
+      <div class="row">🕒 ${o.hours}</div>
+      <div class="tags">
+        ${o.openNow ? '<span class="tag open">Open now</span>' : '<span class="tag">Closed now</span>'}
+        ${o.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="card-actions">
+        <a class="act-btn dark" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener">🗺️ Maps</a>
+        <a class="act-btn accent" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}" target="_blank" rel="noopener">🧭 Directions</a>
+        <div class="act-btn icon-only" onclick="copyAddress(this, '${o.address.replace(/'/g,"\\'")}')" title="Copy address">📋</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function copyAddress(el, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const orig = el.textContent;
+    el.textContent = '✓';
+    setTimeout(()=>{ el.textContent = orig; }, 1200);
+  }).catch(()=>{});
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+applyFilters();
+</script>
+</body>
+</html>
